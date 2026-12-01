@@ -2,7 +2,8 @@
 /* CSS custom properties are defined inline in the HTML by PHP */
 
 /* Define CSS Variables with Fallbacks */
-.menu-popup-container {
+.menu-popup-container,
+.voice-confirmation-dialog {
   --menu-bg: #0f0f23;
   --menu-text: #f9fafb;
   --menu-primary: #a855f7;
@@ -3839,8 +3840,9 @@
 }
 
 .voice-confirmation-content {
-  background: var(--menu-secondary);
-  border: 2px solid var(--menu-primary);
+  background: var(--menu-secondary, #1f2937);
+  color: var(--menu-text, #f9fafb);
+  border: 2px solid var(--menu-primary, #a855f7);
   border-radius: 16px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   max-width: 480px;
@@ -4835,4 +4837,74 @@
 
 .cart-clear-all {
   color: #ff7b88;
+}
+
+/* Voice confirmation dialog: solid, readable colours.
+   It is added to <body>, outside the menu, so the theme's own heading,
+   input and button colours used to win and the panel had no background. */
+#voice-confirmation-dialog .voice-confirmation-content {
+  background: var(--menu-bg, #0f0f23);
+  color: var(--menu-text, #f9fafb);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+#voice-confirmation-dialog .voice-confirmation-header {
+  background: var(--menu-primary, #192835);
+  color: var(--menu-on-primary, #ffffff);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+#voice-confirmation-dialog .voice-confirmation-header h3,
+#voice-confirmation-dialog .voice-confirmation-icon,
+#voice-confirmation-dialog .voice-confirmation-close {
+  color: var(--menu-on-primary, #ffffff);
+}
+#voice-confirmation-dialog .voice-transcript-label,
+#voice-confirmation-dialog .voice-alternatives-label {
+  color: var(--menu-text, #f9fafb);
+  opacity: 0.85;
+}
+#voice-confirmation-dialog .voice-transcript-input {
+  background: #ffffff;
+  color: #111827;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+#voice-confirmation-dialog .voice-transcript-input:focus {
+  border-color: var(--menu-accent, #f59e0b);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+}
+#voice-confirmation-dialog .voice-transcript-clear {
+  color: #4b5563;
+  background: transparent;
+}
+#voice-confirmation-dialog .voice-alternative-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--menu-text, #f9fafb);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  min-height: 40px;
+}
+#voice-confirmation-dialog .voice-alternative-btn[data-primary="true"] {
+  background: var(--menu-accent, #f59e0b);
+  color: #111827;
+  border-color: var(--menu-accent, #f59e0b);
+}
+#voice-confirmation-dialog .voice-action-btn {
+  min-height: 44px;
+}
+#voice-confirmation-dialog .voice-retry-btn {
+  background: transparent;
+  color: var(--menu-text, #f9fafb);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+#voice-confirmation-dialog .voice-retry-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--menu-text, #f9fafb);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+#voice-confirmation-dialog .voice-confirm-btn {
+  background: var(--menu-accent, #f59e0b);
+  color: #111827;
+  border: none;
+}
+#voice-confirmation-dialog button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
 }

@@ -671,7 +671,8 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
 
         ?>
         <style>
-            .menu-popup-container {
+            .menu-popup-container,
+            .voice-confirmation-dialog {
                 --menu-bg: <?php echo $background_color; ?>;
                 --menu-text: <?php echo $text_color; ?>;
                 --menu-primary: <?php echo $primary_color; ?>;
@@ -1661,7 +1662,8 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
 
         ?>
         <style>
-            .menu-popup-container {
+            .menu-popup-container,
+            .voice-confirmation-dialog {
                 --menu-bg: <?php echo $background_color; ?>;
                 --menu-text: <?php echo $text_color; ?>;
                 --menu-primary: <?php echo $primary_color; ?>;
@@ -2052,7 +2054,8 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
 
         ?>
         <style>
-            .menu-popup-container {
+            .menu-popup-container,
+            .voice-confirmation-dialog {
                 --menu-bg: <?php echo $background_color; ?>;
                 --menu-text: <?php echo $text_color; ?>;
                 --menu-primary: <?php echo $primary_color; ?>;

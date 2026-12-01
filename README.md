@@ -2,7 +2,7 @@
 
 A complete restaurant toolkit for WordPress: an interactive menu with video pop-ups, online ordering (delivery, pickup and dine-in by QR code), Egyptian payment methods, a live order dashboard, and a table reservation system with a live floor plan.
 
-**Version:** 7.8.6 · **License:** GPL v2 or later · **Author:** Ahmed Ali
+**Version:** 7.8.7 · **License:** GPL v2 or later · **Author:** Ahmed Ali
 
 ---
 
@@ -517,6 +517,9 @@ Deleting the plugin **keeps all data**: menu items, orders, reservations and set
 ---
 
 ## Changelog
+
+**7.8.7**
+- Voice search "Did you say" window: solid background and readable colours (it was see-through and the theme's colours made the text and buttons hard to read)
 
 **7.8.6**
 - "Show More" disappears once the last items are loaded (it stayed and did nothing)

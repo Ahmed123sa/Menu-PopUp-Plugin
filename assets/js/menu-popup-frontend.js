@@ -25,7 +25,7 @@
       constructor() {
         this.container = $(".menu-popup-container");
         this.categoryBtns = $(".category-btn");
-        this.menuItems = $(".menu-item");
+        this.menuItems = $(".menu-popup-container .menu-item");
         this.videoModals = $(".video-modal");
         this.body = $("body");
         this.animationSpeed = parseInt(menuPopupAjax.animationSpeed) || 300;
@@ -558,7 +558,7 @@
               container.addClass(`layout-${currentLayout}`);
 
               // Reinitialize animations
-              $(".menu-item").each(function (index) {
+              $(".menu-popup-container .menu-item").each(function (index) {
                 let delay = `${index * 0.1}s`;
                 if (currentLayout === "list") {
                   delay = `${index * 0.05}s`;
@@ -570,7 +570,7 @@
 
               // Reinitialize video popup events for new content
               if (this.enableVideos) {
-                $(".menu-item").off("click").on("click", (e) => {
+                $(".menu-popup-container .menu-item").off("click").on("click", (e) => {
                   if ($(e.target).closest(".add-to-cart-btn, .order-whatsapp-btn, .size-btn").length > 0) {
                     return;
                   }
@@ -612,9 +612,10 @@
               }
 
               // Update show more button based on total items loaded
-              const totalItems = $(".menu-item").length;
-              if (totalItems > this.initialLimit) {
-                this.renderShowMoreButton(category, totalItems, this.initialLimit);
+              // A full first page may have more behind it; an empty next page removes the button
+              const totalItems = $(".menu-popup-container .menu-item").length;
+              if (this.initialLimit > 0 && totalItems >= this.initialLimit) {
+                this.renderShowMoreButton(category, null, this.initialLimit);
               } else {
                 this.removeShowMoreButton();
               }
@@ -639,7 +640,7 @@
       showAllItems() {
         // Use requestAnimationFrame for better performance
         requestAnimationFrame(() => {
-          this.menuItems = $(".menu-item"); // Re-fetch menu items
+          this.menuItems = $(".menu-popup-container .menu-item"); // Re-fetch menu items
           this.menuItems.each((index, item) => {
             const $item = $(item);
             // Use CSS transitions instead of JavaScript animation delays
@@ -660,7 +661,7 @@
       showCategoryItems(category) {
         // Use requestAnimationFrame for better performance
         requestAnimationFrame(() => {
-          this.menuItems = $(".menu-item"); // Re-fetch menu items
+          this.menuItems = $(".menu-popup-container .menu-item"); // Re-fetch menu items
           const categoryItems = this.menuItems.filter(function() {
             return $(this).data("category") === category;
           });
@@ -1174,7 +1175,7 @@
               container.addClass(`layout-${currentLayout}`);
 
               // Reinitialize animations
-              $(".menu-item").each(function (index) {
+              $(".menu-popup-container .menu-item").each(function (index) {
                 let delay = `${index * 0.1}s`;
                 if (currentLayout === "list") {
                   delay = `${index * 0.05}s`;
@@ -1186,7 +1187,7 @@
 
               // Reinitialize video popup events for new content
               if (window.menuPopup && window.menuPopup.enableVideos) {
-                $(".menu-item")
+                $(".menu-popup-container .menu-item")
                   .off("click")
                   .on("click", function (e) {
                     if (
@@ -1276,7 +1277,7 @@
         btn.text("Loading...").prop("disabled", true);
 
         // Calculate offset for next batch - count visible items only
-        const visibleItems = $(".menu-item:visible");
+        const visibleItems = $(".menu-popup-container .menu-grid .menu-item:visible");
         const currentCount = visibleItems.length;
         const offset = currentCount > 0 ? currentCount : 0;
 
@@ -1333,8 +1334,9 @@
                 });
 
                 // Check if there are more items available
-                const totalLoaded = $(".menu-item").length;
-                const hasMore = totalLoaded < fullLimit || fullLimit === -1;
+                const totalLoaded = $(".menu-popup-container .menu-item").length;
+                // A short page means the list is finished
+                const hasMore = newItems.length >= initialLimit && (totalLoaded < fullLimit || fullLimit === -1);
 
                 if (!hasMore) {
                   // No more items, remove the button
@@ -1346,9 +1348,10 @@
                   btn.attr("data-full-limit", fullLimit);
                 }
 
-                // Re-render show more button with correct category
-                const currentCat = this.currentCategory || category;
-                this.renderShowMoreButton(currentCat);
+                // Re-render show more button with correct category (only while more remain)
+                if (hasMore) {
+                  this.renderShowMoreButton(this.currentCategory || category);
+                }
 
                 // Reinitialize video popup events for new content
                 if (window.menuPopup && window.menuPopup.enableVideos) {
@@ -1478,8 +1481,10 @@
             menuPopupAjax.whatsappEnabled === "1"
           ) {
             // Capture all possible click events on add to cart button with video modal prevention
+            // Act on click only: on phones one tap fires pointerdown, touchstart and
+            // mousedown, and a finger resting on the button while scrolling fired them too
             $(document).on(
-              "mousedown touchstart pointerdown",
+              "click",
               ".add-to-cart-btn",
               (e) => {
                 e.preventDefault();
@@ -1515,14 +1520,6 @@
               }
             );
 
-            // Additional prevention on click event with video modal prevention
-            $(document).on("click", ".add-to-cart-btn", (e) => {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              e.stopPropagation();
-              return false;
-            });
-
             // Prevent event bubbling to parent menu items
             $(document).on(
               "mouseup touchend pointerup",
@@ -1546,7 +1543,7 @@
             });
 
             $(document).on(
-              "mousedown touchstart pointerdown",
+              "click",
               ".order-whatsapp-btn",
               (e) => {
                 e.preventDefault();
@@ -1573,12 +1570,6 @@
               }
             );
 
-            $(document).on("click", ".order-whatsapp-btn", (e) => {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              e.stopPropagation();
-              return false;
-            });
 
             $(document).on(
               "mouseup touchend pointerup",

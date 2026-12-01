@@ -2,7 +2,7 @@
 
 A complete restaurant toolkit for WordPress: an interactive menu with video pop-ups, online ordering (delivery, pickup and dine-in by QR code), Egyptian payment methods, a live order dashboard, and a table reservation system with a live floor plan.
 
-**Version:** 7.8.4 · **License:** GPL v2 or later · **Author:** Ahmed Ali
+**Version:** 7.8.6 · **License:** GPL v2 or later · **Author:** Ahmed Ali
 
 ---
 
@@ -517,6 +517,13 @@ Deleting the plugin **keeps all data**: menu items, orders, reservations and set
 ---
 
 ## Changelog
+
+**7.8.6**
+- "Show More" disappears once the last items are loaded (it stayed and did nothing)
+
+**7.8.5**
+- Phones: one tap on "Add to Cart" added the item up to three times, and scrolling with a finger on the button added items by itself; the button now reacts to a real tap only (same for the WhatsApp button)
+- "Show More" and category filters no longer count or rebind the theme's navigation links (they share the class name "menu-item"); after choosing a category the "Show More" button appears when there are more items, and disappears when the list is finished
 
 **7.8.4**
 - Item edit screen: the older single "Branch" field is now shown only for items that already use it; new items use "Pricing by branch". Items tied to a branch keep working, and a notice explains how they interact with the new box

@@ -55,6 +55,9 @@ class Menu_Popup_Reservations_Frontend_Form
             );
         }
 
+        if (class_exists('Menu_Popup_Frontend')) {
+            Menu_Popup_Frontend::enqueue_fresh_nonce();
+        }
         wp_localize_script('menu-popup-reservation-wizard', 'menuPopupReservation', array(
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('menu_popup_reservation_frontend_nonce'),

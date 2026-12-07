@@ -22,6 +22,8 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
         add_action('wp_ajax_nopriv_filter_menu_items', array($this, 'ajax_filter_menu_items'));
         add_action('wp_ajax_get_branches_by_city', array($this, 'ajax_get_branches_by_city'));
         add_action('wp_ajax_nopriv_get_branches_by_city', array($this, 'ajax_get_branches_by_city'));
+        add_action('wp_ajax_mp_fresh_nonces', array(__CLASS__, 'ajax_fresh_nonces'));
+        add_action('wp_ajax_nopriv_mp_fresh_nonces', array(__CLASS__, 'ajax_fresh_nonces'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_swiper_assets'));
     }
 
@@ -118,6 +120,7 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
     public function frontend_enqueue_scripts() {
         wp_enqueue_style('menu-popup-frontend', MENU_POPUP_PLUGIN_URL . 'assets/css/menu-popup-frontend.css', array(), $this->version);
         wp_enqueue_script('menu-popup-frontend', MENU_POPUP_PLUGIN_URL . 'assets/js/menu-popup-frontend.js', array('jquery'), $this->version, true);
+        self::enqueue_fresh_nonce();
         wp_enqueue_script('menu-popup-a11y', MENU_POPUP_PLUGIN_URL . 'assets/js/menu-popup-a11y.js', array('jquery'), $this->version, true);
         
         // Localize script with payment settings for menu-popup-frontend.js
@@ -1134,8 +1137,33 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
         <?php
     }
 
+    /**
+     * Current security codes for a page that may have come from a page cache.
+     */
+    public static function ajax_fresh_nonces() {
+        nocache_headers();
+        wp_send_json_success(array(
+            'menu'        => wp_create_nonce('menu_popup_nonce'),
+            'payment'     => wp_create_nonce('menu_popup_payment_nonce'),
+            'zone'        => wp_create_nonce('mp_delivery_zone_nonce'),
+            'reservation' => wp_create_nonce('menu_popup_reservation_frontend_nonce'),
+        ));
+    }
+
+    /**
+     * Load the script that refreshes the security codes of a cached page.
+     */
+    public static function enqueue_fresh_nonce() {
+        if (wp_script_is('menu-popup-fresh-nonce', 'enqueued')) {
+            return;
+        }
+        wp_enqueue_script('menu-popup-fresh-nonce', MENU_POPUP_PLUGIN_URL . 'assets/js/menu-popup-fresh-nonce.js', array(), MENU_POPUP_VERSION, true);
+        wp_localize_script('menu-popup-fresh-nonce', 'mpFreshNonce', array('url' => admin_url('admin-ajax.php')));
+    }
+
     public function ajax_filter_menu_items() {
-        check_ajax_referer('menu_popup_nonce', 'nonce');
+        // Menu items are public, so a missing or expired code (a cached page) must not break filtering
+        check_ajax_referer('menu_popup_nonce', 'nonce', false);
 
         $category = sanitize_text_field($_POST['category']);
         $menu = sanitize_text_field($_POST['menu'] ?? 'all');

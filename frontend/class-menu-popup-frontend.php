@@ -23,6 +23,7 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
         add_action('wp_ajax_get_branches_by_city', array($this, 'ajax_get_branches_by_city'));
         add_action('wp_ajax_nopriv_get_branches_by_city', array($this, 'ajax_get_branches_by_city'));
         add_action('wp_ajax_mp_fresh_nonces', array(__CLASS__, 'ajax_fresh_nonces'));
+        add_filter('wp_resource_hints', array($this, 'video_resource_hints'), 10, 2);
         add_action('wp_ajax_nopriv_mp_fresh_nonces', array(__CLASS__, 'ajax_fresh_nonces'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_swiper_assets'));
     }
@@ -1135,6 +1136,26 @@ class Menu_Popup_Frontend extends Menu_Popup_Abstract_Handler {
 
         </div>
         <?php
+    }
+
+    /**
+     * Open the connection to the video hosts while the menu page loads, so the
+     * first dish video starts sooner (no waiting for DNS and TLS on click).
+     */
+    public function video_resource_hints($urls, $relation_type) {
+        if ($relation_type !== 'preconnect' || is_admin() || get_option('menu_popup_enable_videos', '1') !== '1') {
+            return $urls;
+        }
+        $post = get_post();
+        if (!$post || (!has_shortcode((string) $post->post_content, 'menu-popup') && !has_shortcode((string) $post->post_content, 'menu-popup-featured'))) {
+            return $urls;
+        }
+        // The player page itself, then the hosts its scripts, pictures and video come from
+        $urls[] = 'https://player.vimeo.com';
+        $urls[] = 'https://i.vimeocdn.com';
+        $urls[] = array('href' => 'https://f.vimeocdn.com', 'crossorigin' => 'anonymous');
+        $urls[] = array('href' => 'https://vod-adaptive-ak.vimeocdn.com', 'crossorigin' => 'anonymous');
+        return $urls;
     }
 
     /**
